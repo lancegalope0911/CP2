@@ -1,0 +1,283 @@
+/* Imports the "Inter" font family from Google Fonts for use across
+   the dashboard interface (user.php, techn.php, admin.php). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+/* Universal reset: removes default margin/padding, normalizes the box
+   model, and sets Inter as the base font for every element. */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Inter";
+}
+
+/*
+ * NAV HIGHLIGHT TOKENS
+ * Shared by :hover and .selected so the active page matches hover.
+ */
+:root {
+    --nav-highlight-bg: #bd8084;
+    --nav-highlight-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    --nav-text-color: #610107;
+}
+
+/* Removes the default underline from all links in the dashboard. */
+a {
+    text-decoration: none;
+}
+
+/* Top-level page wrapper: lays the sidebar and main content area out
+   side-by-side using flex (sidebar on the left, .showcase content on
+   the right — see .main-wrap .showcase below). */
+.main-wrap {
+    width: 100%;
+    display: flex;
+}
+
+/*
+ * SIDEBAR CONTAINER (.main-head)
+ * ------------------------------------------------------------------
+ * The collapsible sidebar itself. By default (no "active" class) it
+ * renders at its full expanded width (250px) and fills the full
+ * viewport height. The width transitions smoothly whenever the
+ * "active" class is toggled by behavior.js, producing the
+ * collapse/expand animation.
+ */
+.main-wrap .main-head {
+    width: 250px;
+    height: 100vh;
+    background-color: #ebebeb;
+    overflow: hidden;
+    transition: width 0.2s ease-in-out;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    box-shadow: 0 10px 10px rgba(0, 0, 0, 0.15);
+}
+
+/*
+ * COLLAPSED STATE
+ * ------------------------------------------------------------------
+ * When behavior.js adds the "active" class to .main-head (on page
+ * load, and whenever the mouse leaves the sidebar), the sidebar
+ * shrinks down to a narrow 60px-wide rail showing only icons.
+ */
+.main-wrap .main-head.active {
+    width: 60px;
+}
+
+/* Inner nav wrapper: stretches to fill the sidebar's full width/height
+   and stacks its children (the <nav class="navbar">) vertically. */
+.main-wrap .main-head .main-nav {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The <nav class="navbar"> element inside the sidebar: also fills the
+   available space and stacks its content (navbar-nav) vertically. */
+.main-wrap .main-head .main-nav .navbar {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The .navbar-nav wrapper holds the logo/toggler row and the nav-list
+   below it; stretches to fill the sidebar's full height so the
+   "Logout" link (last nav-list-item) can be pinned to the bottom via
+   margin-top: auto further down. */
+.main-wrap .main-head .main-nav .navbar .navbar-nav {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/*
+ * LOGO ROW
+ * ------------------------------------------------------------------
+ * Contains the ZPGC logo image and the collapse/expand toggler
+ * button, laid out as a row with the logo on the left and the
+ * toggler on the right (space-between). Has a bottom border to
+ * visually separate it from the nav links below. white-space: nowrap
+ * + overflow: hidden keep this row from wrapping awkwardly while the
+ * sidebar width is animating.
+ */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .logo {
+    padding: 15px 20px;
+    border-bottom: 1px solid #610107;
+    overflow: hidden;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+    transition: padding 0.2s ease;
+}
+
+/* Logo image sizing, used both in the sidebar and other pages that
+   reuse the .logo class. Transition on opacity allows for a smooth
+   fade if/when its visibility is toggled. */
+.logo img {
+    width: 80px;
+    height: auto;
+    display: block;
+    transition: opacity 0.2s ease;
+}
+
+/* Toggler button (the 3-line "hamburger" icon) — hidden by default
+   while the sidebar is expanded, since there's no need to manually
+   expand a sidebar that's already open. flex-shrink: 0 keeps it from
+   getting squeezed when space is tight. */
+.logo .showcase-toggler {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #610107;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+/* Collapsed state: re-centers the logo row's content (since the logo
+   image itself is hidden, see below, leaving just the toggler) and
+   reduces the horizontal padding to fit the narrower 60px sidebar. */
+.main-wrap .main-head.active .logo {
+    justify-content: center;
+    padding: 15px 10px;
+}
+
+/* Collapsed state: hides the full logo image since there isn't room
+   for it in the narrow 60px sidebar. */
+.main-wrap .main-head.active .logo img {
+    display: none;
+}
+
+/* Collapsed state: shows the toggler button (hidden by default above)
+   so the user has a way to manually re-expand the sidebar, since the
+   logo image that would normally occupy this space is hidden. */
+.main-wrap .main-head.active .logo .showcase-toggler {
+    display: flex;
+}
+
+/* While the sidebar is collapsed AND the mouse is hovering over it
+   (meaning it's in the process of auto-expanding via behavior.js's
+   mouseenter handler), hide the toggler again — it's redundant once
+   hover-expand has taken over, and prevents a flash of the toggler
+   icon during the hover transition. */
+.main-wrap .main-head:hover .logo .showcase-toggler {
+    display: none;
+}
+
+/* Container for the list of nav items below the logo row. flex: 1
+   makes it grow to fill the remaining vertical space in the sidebar
+   (pushing the Logout item, via its own margin-top: auto, to the
+   bottom — see .nav-list-item:last-child below). */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 0;
+    padding: 10px;
+    overflow: hidden;
+}
+
+/* Each individual nav link's <li> wrapper: padded, rounded corners,
+   spaced apart vertically, with a pointer cursor and a smooth
+   transition for hover effects. white-space: nowrap keeps the label
+   text from wrapping while the sidebar width is animating. */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item {
+    padding: 15px 10px;
+    list-style: none;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    cursor: pointer;
+    transition: 0.2s ease-in-out;
+    white-space: nowrap;
+}
+
+/* The last nav item (Logout) gets margin-top: auto, which — combined
+   with .nav-list's flex: 1 — pushes it all the way down to the
+   bottom of the sidebar, visually separating it from the other links. */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item:last-child {
+    margin-top: auto;
+    margin-bottom: 0;
+}
+
+/*
+ * NAV ITEM HOVER + SELECTED (ACTIVE PAGE) STATES
+ * ------------------------------------------------------------------
+ * :hover    — temporary highlight while the mouse is over a nav item.
+ * .selected — persistent highlight for the clicked / current section.
+ *
+ * Dashboard starts selected on load. behavior.js moves .selected to
+ * whichever item the user clicks. Only one item is highlighted at a
+ * time. Uses the same rose/mauve as :hover in both expanded (250px)
+ * and collapsed (60px) sidebar states.
+ */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item:hover,
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item.selected {
+    background-color: var(--nav-highlight-bg);
+    box-shadow: var(--nav-highlight-shadow);
+}
+
+/* The actual clickable link inside each nav item: lays the icon and
+   label out horizontally with a gap between them, styled in the
+   brand's dark red with bold, slightly letter-spaced text.
+   width: 100% ensures the link fills the <li> so the highlight
+   background on the parent covers the full row. */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--nav-text-color);
+    transition: 0.2s ease-in-out;
+}
+
+/* Collapsed sidebar: center each nav icon within the narrow 60px rail
+   so the .selected highlight box wraps the icon evenly. */
+.main-wrap .main-head.active .nav-list-item .nav-link {
+    justify-content: center;
+}
+
+/* Collapsed state: hides the text label next to each nav icon,
+   leaving just the icon visible — appropriate for the narrow 60px
+   sidebar width. */
+.main-wrap .main-head.active .nav-link .link-text {
+    display: none;
+}
+
+/* Sizes every nav icon consistently and nudges it down 1px
+   (position: relative; top: 1px) for better optical alignment with
+   the adjacent label text. flex-shrink: 0 keeps icons from shrinking
+   when the sidebar is narrow. */
+.nav-link svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    position: relative;
+    top: 1px;
+}
+
+/*
+ * MAIN CONTENT AREA
+ * ------------------------------------------------------------------
+ * The .showcase section sits next to the sidebar inside .main-wrap's
+ * flex row. flex: 1 makes it expand to fill all remaining horizontal
+ * space regardless of whether the sidebar is expanded or collapsed.
+ */
+.main-wrap .showcase {
+    flex: 1;
+}
+
+/* Padding around the top/header area of the main content section. */
+.showcase .head {
+    padding: 15px;
+}
