@@ -1,0 +1,630 @@
+/* Imports the "Inter" font family from Google Fonts for use across
+   the dashboard interface (user.php, techn.php, admin.php). */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+
+/* Universal reset: removes default margin/padding, normalizes the box
+   model, and sets Inter as the base font for every element. */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Inter";
+}
+
+/*
+ * NAV HIGHLIGHT TOKENS
+ * Shared by :hover and .selected so the active page matches hover.
+ */
+:root {
+    --nav-highlight-bg: #bd8084;
+    --nav-highlight-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    --nav-text-color: #610107;
+}
+
+/* Removes the default underline from all links in the dashboard. */
+a {
+    text-decoration: none;
+}
+
+/* Top-level page wrapper: lays the sidebar and main content area out
+   side-by-side using flex (sidebar on the left, .showcase content on
+   the right — see .main-wrap .showcase below). position: relative
+   gives .main-head (now position: fixed/absolute, see below) a
+   positioning context scoped to this wrapper. */
+.main-wrap {
+    width: 100%;
+    display: flex;
+    position: relative;
+}
+
+/*
+ * SIDEBAR CONTAINER (.main-head)
+ * ------------------------------------------------------------------
+ * The collapsible sidebar itself. By default (no "active" class) it
+ * renders at its full expanded width (250px) and fills the full
+ * viewport height. The width transitions smoothly whenever the
+ * "active" class is toggled by behavior.js, producing the
+ * collapse/expand animation.
+ *
+ * OVERLAY BEHAVIOR (position: fixed):
+ * The sidebar is taken out of the normal flex flow and pinned to the
+ * viewport instead. This means that when it expands on hover, it
+ * grows OVER/ON TOP OF the main content (.showcase) — obscuring
+ * whatever sits underneath it (e.g. the "Dashboard" h1) — rather than
+ * pushing that content to the side. z-index ensures it renders above
+ * .showcase. See ".main-wrap .sidebar-spacer" below for how the
+ * layout still reserves room for the collapsed-width rail.
+ */
+.main-wrap .main-head {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 250px;
+    height: 100vh;
+    /* Fully opaque again (reverted from the earlier translucent
+       rgba(235, 235, 235, 0.9) version back to a solid #ebebeb). */
+    background-color: #ebebeb;
+    overflow: hidden;
+    transition: width 0.2s ease-in-out;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    box-shadow: 0 10px 10px rgba(0, 0, 0, 0.15);
+}
+
+/*
+ * COLLAPSED STATE
+ * ------------------------------------------------------------------
+ * When behavior.js adds the "active" class to .main-head (on page
+ * load, and whenever the mouse leaves the sidebar), the sidebar
+ * shrinks down to a narrow 60px-wide rail showing only icons.
+ */
+.main-wrap .main-head.active {
+    width: 60px;
+}
+
+/*
+ * SIDEBAR SPACER
+ * ------------------------------------------------------------------
+ * Since .main-head is now position: fixed (removed from the flex
+ * flow), .main-wrap would otherwise have no element reserving
+ * horizontal space for it, causing .showcase to render starting at
+ * the very left edge, underneath the sidebar.
+ *
+ * This empty spacer sits in .main-head's old place in the flex flow
+ * and stays permanently at the sidebar's COLLAPSED width (60px) —
+ * it does not grow/shrink with .main-head's hover state, which is
+ * exactly what keeps .showcase content static while the real sidebar
+ * overlays on top of it on hover.
+ *
+ * Markup: a single empty <div class="sidebar-spacer"></div>, placed
+ * as a sibling of <header class="main-head"> inside .main-wrap.
+ */
+.main-wrap .sidebar-spacer {
+    width: 60px;
+    flex-shrink: 0;
+}
+
+/* Inner nav wrapper: stretches to fill the sidebar's full width/height
+   and stacks its children (the <nav class="navbar">) vertically. */
+.main-wrap .main-head .main-nav {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The <nav class="navbar"> element inside the sidebar: also fills the
+   available space and stacks its content (navbar-nav) vertically. */
+.main-wrap .main-head .main-nav .navbar {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The .navbar-nav wrapper holds the logo/toggler row and the nav-list
+   below it; stretches to fill the sidebar's full height so the
+   "Logout" link (last nav-list-item) can be pinned to the bottom via
+   margin-top: auto further down. */
+.main-wrap .main-head .main-nav .navbar .navbar-nav {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/*
+ * LOGO ROW
+ * ------------------------------------------------------------------
+ * Contains the ZPGC logo image and the collapse/expand toggler
+ * button, laid out as a row with the logo on the left and the
+ * toggler on the right (space-between). Has a bottom border to
+ * visually separate it from the nav links below. white-space: nowrap
+ * + overflow: hidden keep this row from wrapping awkwardly while the
+ * sidebar width is animating.
+ */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .logo {
+    padding: 15px 20px;
+    border-bottom: 1px solid #610107;
+    overflow: hidden;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+    transition: padding 0.2s ease;
+}
+
+/* Logo image sizing, used both in the sidebar and other pages that
+   reuse the .logo class. Transition on opacity allows for a smooth
+   fade if/when its visibility is toggled. */
+.logo img {
+    width: 80px;
+    height: auto;
+    display: block;
+    transition: opacity 0.2s ease;
+}
+
+/* Toggler button (the 3-line "hamburger" icon) — hidden by default
+   while the sidebar is expanded, since there's no need to manually
+   expand a sidebar that's already open. flex-shrink: 0 keeps it from
+   getting squeezed when space is tight. */
+.logo .showcase-toggler {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #610107;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+/* Collapsed state: re-centers the logo row's content (since the logo
+   image itself is hidden, see below, leaving just the toggler) and
+   reduces the horizontal padding to fit the narrower 60px sidebar. */
+.main-wrap .main-head.active .logo {
+    justify-content: center;
+    padding: 15px 10px;
+}
+
+/* Collapsed state: hides the full logo image since there isn't room
+   for it in the narrow 60px sidebar. */
+.main-wrap .main-head.active .logo img {
+    display: none;
+}
+
+/* Collapsed state: shows the toggler button (hidden by default above)
+   so the user has a way to manually re-expand the sidebar, since the
+   logo image that would normally occupy this space is hidden. */
+.main-wrap .main-head.active .logo .showcase-toggler {
+    display: flex;
+}
+
+/* While the sidebar is collapsed AND the mouse is hovering over it
+   (meaning it's in the process of auto-expanding via behavior.js's
+   mouseenter handler), hide the toggler again — it's redundant once
+   hover-expand has taken over, and prevents a flash of the toggler
+   icon during the hover transition. */
+.main-wrap .main-head:hover .logo .showcase-toggler {
+    display: none;
+}
+
+/* Container for the list of nav items below the logo row. flex: 1
+   makes it grow to fill the remaining vertical space in the sidebar
+   (pushing the Logout item, via its own margin-top: auto, to the
+   bottom — see .nav-list-item:last-child below). */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 0;
+    padding: 10px;
+    overflow: hidden;
+}
+
+/* Each individual nav link's <li> wrapper: padded, rounded corners,
+   spaced apart vertically, with a pointer cursor and a smooth
+   transition for hover effects. white-space: nowrap keeps the label
+   text from wrapping while the sidebar width is animating. */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item {
+    padding: 15px 10px;
+    list-style: none;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    cursor: pointer;
+    transition: 0.2s ease-in-out;
+    white-space: nowrap;
+}
+
+/* The last nav item (Logout) gets margin-top: auto, which — combined
+   with .nav-list's flex: 1 — pushes it all the way down to the
+   bottom of the sidebar, visually separating it from the other links. */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item:last-child {
+    margin-top: auto;
+    margin-bottom: 0;
+}
+
+/*
+ * NAV ITEM HOVER + SELECTED (ACTIVE PAGE) STATES
+ * ------------------------------------------------------------------
+ * :hover    — temporary highlight while the mouse is over a nav item.
+ * .selected — persistent highlight for the clicked / current section.
+ *
+ * Dashboard starts selected on load. behavior.js moves .selected to
+ * whichever item the user clicks. Only one item is highlighted at a
+ * time. Uses the same rose/mauve as :hover in both expanded (250px)
+ * and collapsed (60px) sidebar states.
+ */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item:hover,
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item.selected {
+    background-color: var(--nav-highlight-bg);
+    box-shadow: var(--nav-highlight-shadow);
+}
+
+/* The actual clickable link inside each nav item: lays the icon and
+   label out horizontally with a gap between them, styled in the
+   brand's dark red with bold, slightly letter-spaced text.
+   width: 100% ensures the link fills the <li> so the highlight
+   background on the parent covers the full row. */
+.main-wrap .main-head .main-nav .navbar .navbar-nav .nav-list .nav-list-item .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--nav-text-color);
+    transition: 0.2s ease-in-out;
+}
+
+/* Collapsed sidebar: center each nav icon within the narrow 60px rail
+   so the .selected highlight box wraps the icon evenly. */
+.main-wrap .main-head.active .nav-list-item .nav-link {
+    justify-content: center;
+}
+
+/* Collapsed state: hides the text label next to each nav icon,
+   leaving just the icon visible — appropriate for the narrow 60px
+   sidebar width. */
+.main-wrap .main-head.active .nav-link .link-text {
+    display: none;
+}
+
+/* Sizes every nav icon consistently and nudges it down 1px
+   (position: relative; top: 1px) for better optical alignment with
+   the adjacent label text. flex-shrink: 0 keeps icons from shrinking
+   when the sidebar is narrow. */
+.nav-link svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    position: relative;
+    top: 1px;
+}
+
+/*
+ * MAIN CONTENT AREA
+ * ------------------------------------------------------------------
+ * The .showcase section sits next to the sidebar inside .main-wrap's
+ * flex row. flex: 1 makes it expand to fill all remaining horizontal
+ * space regardless of whether the sidebar is expanded or collapsed.
+ */
+.main-wrap .showcase {
+    flex: 1;
+}
+
+/* Padding around the top/header area of the main content section. */
+.showcase .head {
+    padding: 15px;
+}
+
+/*
+ * ====================================================================
+ * SHOWCASE TOP BAR (.head header)
+ * ====================================================================
+ * New addition: a <header> placed inside .showcase .head (the existing
+ * top strip of the main content area, beside the sidebar).
+ *
+ * Purpose: lay out three pieces side by side —
+ *   1. The page title ("Dashboard" h1) on the left.
+ *   2. A search bar placeholder in the middle.
+ *   3. A profile circle placeholder on the right.
+ *
+ * No new logic is introduced here. This only positions these
+ * elements; it does not interact with the sidebar, behavior.js, or
+ * any existing selector above.
+ */
+
+/* Flex row that spans the full width of .head, laying out the h1,
+   search bar, and profile circle left-to-right. justify-content:
+   space-between pushes the h1 to the far left and the profile circle
+   to the far right; the search bar's own flex: 1 (see below) fills
+   the middle space between them. */
+.showcase .head header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+/* Page title text ("Dashboard" / "Tickets" / "Messages" / "Settings").
+   Plain styling only — no color/theme decisions beyond a readable
+   default, as requested. Changed from h2 to h1 per request;
+   size/weight tweaked to 34px / 800.
+   line-height: 1 and margin: 0 remove the h1's default extra box
+   height, so its rendered box hugs the text tightly — this is what
+   lets ".showcase .head header"'s align-items: center actually center
+   it flush against the 40px profile circle and the search bar,
+   instead of leaving a slight vertical offset from the heading's
+   built-in line-height.
+   width: 220px + flex-shrink: 0 reserves the SAME horizontal space
+   for the title on every page, regardless of how long the text is
+   ("Dashboard" is much longer than "Tickets"/"Settings"). Without
+   this, the title's natural (text-length-based) width changes how
+   much room is left over for the search bar's flex: 1 sizing,
+   making the search bar render at a different width on each page —
+   this fixes that inconsistency at the source. */
+.showcase .head header h1 {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1;
+    margin: 0;
+    width: 220px;
+    flex-shrink: 0;
+}
+
+/*
+ * SEARCH BAR (.head header .search-bar-wrapper)
+ * ------------------------------------------------------------------
+ * Sits between the h1 title and the profile circle inside the same
+ * flex row (.showcase .head header). No search logic is wired up —
+ * this is purely a styled placeholder, matching the same
+ * "shape only, no behavior" approach used for the profile circle.
+ *
+ * Structure: a wrapper div containing the leading search icon (SVG)
+ * and the text <input>, layered with position: relative/absolute so
+ * the icon sits visually inside the input's left side without being
+ * a real child of the <input> (inputs can't contain other elements).
+ *
+ * width: 600px (fixed, not flex: 1) + flex-shrink: 0 makes the search
+ * bar a constant, guaranteed size on every page. It previously used
+ * flex: 1 with a max-width cap, which sized it based on whatever
+ * space was left over after the h1 — since the h1's width changed
+ * with its text length per page, the search bar rendered at a
+ * different width on Dashboard vs Tickets vs Messages vs Settings.
+ * A fixed width removes that dependency entirely. margin: 0 24px
+ * gives it breathing room from its two neighbors on either side.
+ *
+ * This single rule is shared by every page header (Dashboard,
+ * Tickets, Messages, Settings) since they all reuse the same
+ * ".search-bar-wrapper" class — so the fixed 600px size applies
+ * identically across all four.
+ */
+.showcase .head header .search-bar-wrapper {
+    position: relative;
+    width: 600px;
+    flex-shrink: 0;
+    margin: 0 24px;
+    display: flex;
+    align-items: center;
+}
+
+/* The search icon (SVG), absolutely positioned inside the wrapper so
+   it overlaps the input's left padding rather than taking up its own
+   space in the flex row. transform centers it vertically regardless
+   of the wrapper's height. pointer-events: none lets clicks pass
+   through to the input underneath, so the icon never blocks focusing
+   or typing into the search bar. */
+.showcase .head header .search-bar-wrapper .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: #9c9c9c;
+    pointer-events: none;
+}
+
+/* The actual text input. width: 100% fills the wrapper (which is
+   already sized via flex/max-width above). padding-left is widened
+   to 40px to make room for the icon sitting on top of it, so typed
+   text never overlaps the icon. */
+.showcase .head header .search-bar {
+    width: 100%;
+    height: 40px;
+    padding: 0 16px 0 40px;
+    border: 1px solid #d9d9d9;
+    border-radius: 20px;
+    outline: none;
+    font-size: 14px;
+    background-color: #f5f5f5;
+}
+
+/* Placeholder text color inside the search bar — kept muted/gray so
+   it reads as a hint rather than real input. */
+.showcase .head header .search-bar::placeholder {
+    color: #9c9c9c;
+}
+
+/*
+ * Profile circle placeholder.
+ * ------------------------------------------------------------------
+ * Plain circle shape only — no avatar image, initials, dropdown, or
+ * click behavior is wired up. Intended as a visual placeholder for a
+ * future profile feature to be built on top of later.
+ */
+.showcase .head header .profile-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #d9d9d9;
+    flex-shrink: 0;
+}
+
+/*
+ * ====================================================================
+ * SIDEBAR-DRIVEN PAGE CONTENT SWITCHING (techn.php only, for now)
+ * ====================================================================
+ * Lets each sidebar nav item (Dashboard / Tickets / Messages /
+ * Settings) show its own block of content below the .head header,
+ * without a page reload and without any new JavaScript.
+ *
+ * How it works:
+ * - behavior.js's existing setSelectedNavItem() function (unchanged)
+ *   already copies the clicked nav item's data-nav value onto
+ *   <body data-page="...">. That wiring already existed before this
+ *   feature — these rules simply read that attribute.
+ * - Each content block below the header is wrapped in a
+ *   ".page-content" div with an id matching a data-nav value
+ *   (#page-dashboard, #page-tickets, #page-messages, #page-settings).
+ * - By default every ".page-content" block is hidden. The single
+ *   block whose id matches the current body[data-page] value is
+ *   revealed. Only one is ever visible at a time, since body can only
+ *   have one data-page value.
+ *
+ * Scope: these selectors target ".page-content" elements generically,
+ * so they will only have any visible effect on pages that actually
+ * contain such elements (currently only techn.php). admin.php and
+ * user.php are untouched since they don't use this markup.
+ */
+.showcase .page-content {
+    display: none;
+}
+
+body[data-page="dashboard"] .showcase #page-dashboard,
+body[data-page="tickets"] .showcase #page-tickets,
+body[data-page="messages"] .showcase #page-messages,
+body[data-page="settings"] .showcase #page-settings {
+    display: block;
+}
+
+/*
+ * ====================================================================
+ * DASHBOARD STATUS CARDS (techn.php, inside #page-dashboard)
+ * ====================================================================
+ * Four small summary cards — Ongoing, Processing, Resolved, Pending —
+ * shown directly under the .head header. Each card currently displays
+ * a static placeholder count ("0"); wiring these up to real ticket
+ * counts is left for later, this is just the visual shell.
+ */
+
+/* Row container: lays the 4 cards out horizontally with even spacing
+   and lets them wrap onto a new line on narrow viewports instead of
+   overflowing. */
+.status-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 0 15px 15px;
+}
+
+/* Each individual card: white box, rounded corners, light shadow to
+   match the existing sidebar's visual language. flex: 1 makes all 4
+   cards share the row equally; min-width keeps them from squishing
+   too narrow before wrapping. */
+.status-card {
+    flex: 1;
+    /* Bumped from 180px to 200px to comfortably fit the larger icon
+       badge and text before the cards wrap onto a new line. */
+    min-width: 200px;
+    background-color: #fff;
+    border-radius: 10px;
+    /* Stronger, more spread-out shadow than the original
+       (0 4px 10px @ 8% opacity) so the card's rounded-rectangle shape
+       actually reads against the page background, instead of nearly
+       disappearing into it. Larger blur/spread + slightly higher
+       opacity, while staying soft/diffuse rather than harsh. */
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Left side of the card: stacks the placeholder count ("0") above its
+   label ("Ongoing", "Processing", etc.). */
+.status-card .status-card-info {
+    display: flex;
+    flex-direction: column;
+}
+
+/* The placeholder count above each label. Static "0" for all 4 cards
+   for now — not wired to any real data yet. Scaled down slightly
+   from 24px to 20px. */
+.status-card .status-card-count {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* The label under the count ("Ongoing", "Processing", "Resolved",
+   "Pending"). Muted gray, like other secondary text elsewhere in the
+   dashboard (e.g. nav-link labels). Scaled down slightly from 16px
+   to 14px. */
+.status-card .status-card-label {
+    font-size: 14px;
+    color: #787777;
+}
+
+/*
+ * Card icon circle.
+ * ------------------------------------------------------------------
+ * Each card's icon sits inside a colored circular badge on the right.
+ * --status-color is set per-card via inline style (one color per
+ * category, matching the hex codes provided: Ongoing #00ABB1,
+ * Processing #FF8D28, Resolved #34C759, Pending #000000) so this one
+ * rule serves all 4 cards without repeating per-color CSS.
+ *
+ * All four cards now use the "filled" modifier class: a solid badge
+ * background in the card's status color, with a white icon on top.
+ * Ongoing and Processing originally used the "outline" style (colored
+ * icon on a neutral badge, matching the original reference design),
+ * but were switched to "filled" per request to invert their look —
+ * now matching Resolved/Pending's solid-badge treatment.
+ */
+.status-card .status-card-icon {
+    /* Scaled down slightly from 52px to 44px per request. */
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Outline style: neutral badge, icon rendered in its own status
+   color via currentColor. Background darkened from the original
+   #f0f0f0 to #e4e4e4 — bright/pale status colors had too little
+   contrast against the lighter gray and looked washed-out/gray
+   instead of colored; this darker neutral keeps any status color
+   clearly visible without changing the colors
+   themselves. Not currently used by any card (Ongoing and Processing
+   were switched to "filled" below, to invert their badge colors per
+   request) — kept available for future cards/reuse. */
+.status-card .status-card-icon.outline {
+    background-color: #e4e4e4;
+    color: var(--status-color, #610107);
+}
+
+/* Filled style (Ongoing, Processing, Resolved, Pending): badge
+   background is the status color itself, with a white icon on top
+   for contrast. Ongoing and Processing were switched from "outline"
+   to "filled" per request — this inverts their look from "colored
+   icon on neutral badge" to "colored badge with white icon",
+   matching what Resolved/Pending already looked like. */
+.status-card .status-card-icon.filled {
+    background-color: var(--status-color, #610107);
+    color: #fff;
+}
+
+/* Icon SVGs inside each badge, sized consistently. Scaled down
+   slightly from 28px to 22px to match the smaller 44px badge. */
+.status-card .status-card-icon svg {
+    width: 22px;
+    height: 22px;
+}
